@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
   # finalizerは付けない。Applicationを消したときに、Argo CD自身が消えないように
 spec:
-  project: default
+  project: platform
   sources:
     - repoURL: https://argoproj.github.io/argo-helm
       chart: argo-cd

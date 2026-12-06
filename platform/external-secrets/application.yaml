@@ -6,7 +6,7 @@ metadata:
   # finalizerは付けない。
   # Applicationを消したときにCRDまで消えると、すべてのExternalSecretと、そこから作られたSecretが消えるため。
 spec:
-  project: default
+  project: platform
   source:
     repoURL: https://charts.external-secrets.io
     chart: external-secrets
