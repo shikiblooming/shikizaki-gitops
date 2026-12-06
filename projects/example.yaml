@@ -5,6 +5,9 @@ kind: AppProject
 metadata:
   name: example
   namespace: argocd
+  # Applicationより先に作る
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
