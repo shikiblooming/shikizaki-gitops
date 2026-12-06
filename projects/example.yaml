@@ -27,6 +27,21 @@ spec:
     services.loadbalancers: "0"
     services.nodeports: "0"
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingress-same-namespace
+  namespace: example
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector: {}
+---
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
