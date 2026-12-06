@@ -1,5 +1,13 @@
 # サンプルのAppProject
 # 参加者やチームなど、管理単位を追加するときは、このファイルをコピーして名前とnamespaceを変える
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: example
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/sync-options: Prune=false
+---
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
