@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  # Applicationの名前はArgo CD全体で重複できないため、<AppProject>-<アプリ> にする
+  name: example-hello
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: example
+  source:
+    repoURL: https://github.com/shikiblooming/shikizaki-gitops.git
+    targetRevision: main
+    path: apps/example/hello
+    helm:
+      # Applicationの名前がリリース名になるため、アプリの名前にそろえる
+      releaseName: hello
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: example
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

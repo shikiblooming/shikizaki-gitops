@@ -1,0 +1,35 @@
+# サンプルのAppProject
+# 参加者やチームなど、管理単位を追加するときは、このファイルをコピーして名前とnamespaceを変える
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: example
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: アプリの見本
+  sourceRepos:
+    - https://github.com/shikiblooming/shikizaki-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: example
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: example
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: apps
+      kind: ReplicaSet
+    - group: ""
+      kind: Pod
+    - group: ""
+      kind: Service
+    - group: discovery.k8s.io
+      kind: EndpointSlice
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: ServiceAccount
