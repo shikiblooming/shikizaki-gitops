@@ -9,6 +9,8 @@ containerPort: 8080
 service:
   port: 80
 
+# requestsのcpuとmemory、limitsのmemoryは必ず書くこと
+# 特に、limitsのmemoryがないと、メモリを使いすぎたときに、同じノードで動いているほかのPodまで巻き添えで止まる可能性がある
 resources:
   requests:
     cpu: 10m

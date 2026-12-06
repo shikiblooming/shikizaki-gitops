@@ -13,6 +13,20 @@ metadata:
     argocd.argoproj.io/sync-wave: "-1"
     argocd.argoproj.io/sync-options: Prune=false
 ---
+# クラスタの外に公開するServiceを作れないようにする
+# LoadBalancerはGCPのロードバランサと外部IPが作られて費用がかかり、NodePortはノードのポートを開けるため
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: no-external-service
+  namespace: example
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  hard:
+    services.loadbalancers: "0"
+    services.nodeports: "0"
+---
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
