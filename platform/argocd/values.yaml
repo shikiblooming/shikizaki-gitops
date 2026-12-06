@@ -1,3 +1,7 @@
+# shikizaki-infra側の最初の1回用のvaluesには書かない（作り直した直後は、PriorityClassがまだないため）
+global:
+  priorityClassName: platform
+
 configs:
   cm:
     # GitHubのOAuth Appに登録したリダイレクトURL

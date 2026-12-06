@@ -13,6 +13,7 @@ spec:
     targetRevision: 2.15.0
     helm:
       valuesObject:
+        priorityClassName: platform
         resources:
           requests:
             cpu: 10m
@@ -20,6 +21,7 @@ spec:
           limits:
             memory: 256Mi
         webhook:
+          priorityClassName: platform
           resources:
             requests:
               cpu: 10m
@@ -27,6 +29,7 @@ spec:
             limits:
               memory: 128Mi
         certController:
+          priorityClassName: platform
           resources:
             requests:
               cpu: 10m
@@ -40,6 +43,12 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true

@@ -1,0 +1,14 @@
+# 管理者のアドオン（Argo CD、ESO、PostgreSQL）の優先度
+# - ノードが足りないときは、参加者のPodを追い出してでも先に置かれる
+# - ノードのメモリが足りないときは、requestsを超えて使っているPod同士の中で、参加者のPodより後に追い出される
+# Argo CD自身もこれを使うため、platform/ のApplicationより先に、root が直接作る（sync-wave -1）
+# 参加者のnamespaceでは、ResourceQuota no-platform-priority で使えないようにしている
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: platform
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+value: 100000
+globalDefault: false
+description: 管理者のアドオン用。参加者のPodより優先する

@@ -16,6 +16,7 @@ spec:
       labels:
         app.kubernetes.io/name: postgres
     spec:
+      priorityClassName: platform
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -49,10 +50,13 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 20
             failureThreshold: 6
+          # メモリはrequestsとlimitsをそろえる。requestsより多く使うことがなくなり、
+          # ノードのメモリが足りなくなったときに、requestsを超えて使っているPodより後に追い出される
+          # （CPUのlimitsは、処理が絞られるため付けない。そのためQoSはBurstableのまま）
           resources:
             requests:
               cpu: 50m
-              memory: 256Mi
+              memory: 512Mi
             limits:
               memory: 512Mi
           securityContext:

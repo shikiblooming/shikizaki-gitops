@@ -28,6 +28,27 @@ spec:
     services.loadbalancers: "0"
     services.nodeports: "0"
 ---
+# 管理者用や、GKEのシステム用の優先度（PriorityClass）を、参加者のPodで使えないようにする
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: no-platform-priority
+  namespace: example
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  hard:
+    pods: "0"
+  scopeSelector:
+    matchExpressions:
+      - scopeName: PriorityClass
+        operator: In
+        values:
+          - platform
+          - system-cluster-critical
+          - system-node-critical
+          - gmp-critical
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -129,6 +150,10 @@ spec:
       kind: Deployment
     - group: apps
       kind: ReplicaSet
+    - group: batch
+      kind: Job
+    - group: batch
+      kind: CronJob
     - group: ""
       kind: Pod
     - group: ""
