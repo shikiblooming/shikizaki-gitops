@@ -25,10 +25,6 @@ spec:
   destinations:
     - server: https://kubernetes.default.svc
       namespace: example
-  clusterResourceWhitelist:
-    - group: ""
-      kind: Namespace
-      name: example
   namespaceResourceWhitelist:
     - group: apps
       kind: Deployment
