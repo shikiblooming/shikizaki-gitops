@@ -1,0 +1,72 @@
+configs:
+  cm:
+    # GitHubのOAuth Appに登録したリダイレクトURL
+    url: https://localhost:8080
+
+    admin.enabled: false
+
+    dex.config: |
+      connectors:
+        - type: github
+          id: github
+          name: GitHub
+          config:
+            clientID: Ov23li2gMVaUP8zaWNEt
+            clientSecret: $argocd-dex-github:dex.github.clientSecret
+
+  rbac:
+    # GitHubのアカウントがあれば誰でもログインできるので、権限を付けた人以外は何もできないようにする
+    policy.default: ""
+    policy.csv: |
+      g, 348050304, role:admin
+
+notifications:
+  enabled: false
+
+controller:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+repoServer:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+server:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 192Mi
+    limits:
+      memory: 384Mi
+
+applicationSet:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
+
+redis:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+dex:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
