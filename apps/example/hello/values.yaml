@@ -20,9 +20,12 @@ resources:
 
 # Secret ManagerのJSONを読んで、キーごとに環境変数として渡す
 secretEnv:
-  # Secret Managerの箱の名前
-  # 形式は、<AppProject>-<アプリ>-env
-  key: example-hello-env
+  # Secret Managerの箱の名前。複数書くと、まとめて1つのSecretになる（同じキーを複数の箱に入れない）
+  keys:
+    # 参加者が値を入れる箱。形式は、<AppProject>-<アプリ>-env
+    - example-hello-env
+    # 共有のPostgreSQLの接続情報（DATABASE_URL）。管理者が値を入れてから足す。DBを使わないアプリでは書かない
+    - example-hello-db
   refreshInterval: 1h
   gcp:
     projectID: shikizaki-k8s-lab

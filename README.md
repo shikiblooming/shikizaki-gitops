@@ -21,9 +21,9 @@ AppProjectの `sourceRepos` には、参加者のリポジトリのURLを入れ�
 ### 参加者
 
 1. 自分のリポジトリに、このリポジトリの `apps/example/hello/` から `application.yaml` 以外をコピーする（例：`deploy/`）
-2. `Chart.yaml` の `name`、`values.yaml` の `image.repository` と `secretEnv.key` を書き換える
+2. `Chart.yaml` の `name`、`values.yaml` の `image.repository` と `secretEnv.keys` を書き換える
    - `image.repository`：`asia-northeast1-docker.pkg.dev/shikizaki-k8s-lab/<p>/<a>`
-   - `secretEnv.key`：`<p>-<a>-env`
+   - `secretEnv.keys`：`<p>-<a>-env`。DBを使う場合は、管理者が接続情報を入れたあとに `<p>-<a>-db` も足す
 3. 管理者に、リポジトリのURLと、chartを置いたフォルダを伝える。  
 リポジトリを非公開にする場合は、Argo CDが読むための設定が別に必要になるため、あわせて伝える
 
