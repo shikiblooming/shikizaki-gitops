@@ -14,6 +14,7 @@ spec:
       labels:
         {{- include "hello.labels" . | nindent 8 }}
     spec:
+      serviceAccountName: {{ .Release.Name }}
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -22,6 +23,9 @@ spec:
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          envFrom:
+            - secretRef:
+                name: {{ .Release.Name }}-env
           ports:
             - name: http
               containerPort: {{ .Values.containerPort }}

@@ -15,3 +15,14 @@ resources:
     memory: 32Mi
   limits:
     memory: 64Mi
+
+# Secret ManagerのJSONを読んで、キーごとに環境変数として渡す
+secretEnv:
+  # Secret Managerの箱の名前
+  # 形式は、<AppProject>-<アプリ>-env
+  key: example-hello-env
+  refreshInterval: 1h
+  gcp:
+    projectID: shikizaki-k8s-lab
+    clusterLocation: asia-northeast1-a
+    clusterName: lab
