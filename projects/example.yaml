@@ -1,5 +1,5 @@
 # サンプルのAppProject
-# 参加者やチームなど、管理単位を追加するときは、このファイルをコピーして名前とnamespaceを変える
+# 参加者やチームなど、管理単位を追加するときは、このファイルをコピーして名前とnamespaceを変える（手順はREADME）
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -93,6 +93,8 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
 spec:
   description: アプリの見本
+  # 見本のchartはこのリポジトリにあるため、このリポジトリを書いている
+  # 参加者のAppProjectでは、参加者のリポジトリ（chartとvaluesを置く場所）を書く
   sourceRepos:
     - https://github.com/shikiblooming/shikizaki-gitops.git
   destinations:
