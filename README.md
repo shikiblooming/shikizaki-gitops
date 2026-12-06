@@ -9,7 +9,8 @@ ShikiZakiのk8sクラスタに、Argo CDでデプロイするための設定を�
 ## 参加者を追加する（管理者）
 
 1. このリポジトリで、`projects/example.yaml` を `projects/<p>.yaml` にコピーし、`example` をすべて `<p>` に変えてpushする。  
-AppProjectの `sourceRepos` には、参加者のリポジトリのURLを入れる
+AppProjectの `sourceRepos` には、参加者のリポジトリのURLを入れる。  
+共有のPostgreSQLを使わない参加者は、Namespaceのラベル `shikizaki/postgres-client` と、NetworkPolicy `egress-postgres` を消す
 2. namespace `<p>` ができたら、shikizaki-infra の `shikizaki-k8s-lab/members/terraform.tfvars` に参加者を足して apply する（`namespaces = ["<p>"]`）
 3. shikizaki-infra の `shikizaki-k8s-lab/terraform/` で、次を足して apply する
    - `artifact_registry.tf` の `image_repositories` に `<p>`
@@ -38,6 +39,8 @@ AppProjectの `sourceRepos` には、参加者のリポジトリのURLを入れ�
    - `spec.project` と `spec.destination.namespace`：`<p>`
    - `spec.source.repoURL` と `spec.source.path`：参加者のリポジトリと、chartを置いたフォルダ
    - `spec.source.helm.releaseName`：`<a>`（chartはServiceAccountにリリース名を使い、Secret Managerの読み取り権限はそのServiceAccountに付くため）
+4. DBを使う場合は、`secret_manager.tf` の `databases` に `<p>-<a>` を足して apply し、下の「データベースを作る」を行う。  
+そのあと、参加者に `secretEnv.keys` へ `<p>-<a>-db` を足してもらう
 
 ### その後（参加者）
 
@@ -57,6 +60,38 @@ unset DISCORD_TOKEN
 
 - クラスタのSecretに反映されるのは、`values.yaml` の `secretEnv.refreshInterval` の間隔ごとです。反映されたあとにPodを削除すると、新しい値で作り直されます
 - 古いバージョンは、`gcloud secrets versions list <p>-<a>-env --project shikizaki-k8s-lab` で番号を確かめ、`gcloud secrets versions destroy <番号> --secret <p>-<a>-env --project shikizaki-k8s-lab` で破棄してください
+
+## データベースを作る（管理者）
+
+共有のPostgreSQL（`postgres.postgres.svc.cluster.local:5432`）に、アプリごとのデータベースとロールを作ります。名前は `<p>_<a>` です（`-` は `_` にする）。
+
+```sh
+APP=<p>-<a>
+DB=${APP//-/_}
+PW=$(openssl rand -hex 24)
+kubectl -n postgres exec -i postgres-0 -- psql -U postgres -v ON_ERROR_STOP=1 <<SQL
+CREATE ROLE $DB LOGIN PASSWORD '$PW' CONNECTION LIMIT 10;
+CREATE DATABASE $DB OWNER $DB;
+REVOKE ALL ON DATABASE $DB FROM PUBLIC;
+SQL
+```
+
+エラーが出なかった場合だけ、続けて接続情報を箱 `<p>-<a>-db` に入れます。
+
+```sh
+jq -n --arg url "postgresql://$DB:$PW@postgres.postgres.svc.cluster.local:5432/$DB" '{DATABASE_URL: $url}' \
+  | gcloud secrets versions add $APP-db --project shikizaki-k8s-lab --data-file=-
+unset PW
+```
+
+消すときは、次を実行します。
+
+```sh
+kubectl -n postgres exec -i postgres-0 -- psql -U postgres -v ON_ERROR_STOP=1 <<SQL
+DROP DATABASE $DB WITH (FORCE);
+DROP ROLE $DB;
+SQL
+```
 
 ## kubectlやk9sで見る（参加者）
 
