@@ -1,0 +1,15 @@
+# DB用のディスク
+# 既定のStorageClassは、PVCを消すとディスクも消える（Delete）ため、ディスクを残す（Retain）ものを別に作る
+# pd-standardは容量に比例した性能しか出ず、小さい容量ではDBに遅すぎるため、pd-balancedにする
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: db-rwo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+provisioner: pd.csi.storage.gke.io
+parameters:
+  type: pd-balanced
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
